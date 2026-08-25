@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+?<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -57,6 +57,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- Resource Hints: preload critical assets, dns-prefetch CDNs -->
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=2000&q=85" fetchpriority="high">
+<link rel="dns-prefetch" href="https://images.unsplash.com">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
 <!-- External Animation Libraries (CDN) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -868,9 +874,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .img-reveal img { animation: image-reveal 1.5s var(--ease-lux) forwards; transform-origin: center; }
 .img-reveal.vertical img { animation-name: image-reveal-vertical; }
 
-/* Counter Animation */
-.counter { opacity: 0; transform: translateY(20px); transition: opacity 0.6s var(--ease-lux), transform 0.6s var(--ease-lux); }
-.counter.visible { opacity: 1; transform: translateY(0); }
+/* Counter Animation: handled by [data-count] + initStatCounters() */
 
 /* Scroll Progress Enhanced */
 .scroll-progress-ring { position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px; transform: rotate(-90deg); z-index: 900; pointer-events: none; }
@@ -1344,8 +1348,10 @@ main > section.section { counter-increment: sectionnum; }
 @keyframes skeletonShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
 /* Blur-up Lazy Loading */
-.lazy-image { opacity: 0; filter: blur(20px); transform: scale(1.05); transition: opacity 0.7s ease, filter 0.7s ease, transform 0.7s var(--ease-lux); }
-.lazy-image.loaded { opacity: 1; filter: blur(0); transform: scale(1); }
+.lazy-image { opacity: 0; transform: scale(1.04); transition: opacity 0.7s ease, transform 0.7s var(--ease-lux); }
+.lazy-image.loaded { opacity: 1; transform: scale(1); }
+/* Skeleton shimmer on image wrappers while assets load */
+img.lazy-image { min-height: 1px; }
 
 /* Enhanced Hover States */
 .desktop-nav a::before { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 1px; background: var(--gold); transition: width 0.35s var(--ease-lux), left 0.35s var(--ease-lux); }
@@ -1401,21 +1407,6 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
 .currency-toggle button { padding: 6px 14px; font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; border: none; background: transparent; color: var(--muted); cursor: pointer; transition: background 0.3s, color 0.3s; }
 .currency-toggle button.active { background: var(--gold); color: var(--black); font-weight: 600; }
 
-/* Visual Calendar */
-.visual-calendar { background: var(--black); border: 1px solid var(--line); padding: 24px; margin-top: 8px; }
-.calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.calendar-header h4 { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--ivory); font-weight: 400; }
-.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-.calendar-day-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 8px 0; }
-.calendar-day { padding: 10px 4px; font-size: var(--fs-sm); color: var(--muted); cursor: pointer; border: 1px solid transparent; }
-.calendar-day:hover:not(.disabled):not(.selected) { border-color: var(--line-gold); background: var(--gold-wash); color: var(--text); }
-.calendar-day.available { color: var(--text); }
-.calendar-day.selected { background: var(--gold); color: var(--black); font-weight: 600; border-color: var(--gold); }
-.calendar-day.disabled { opacity: 0.3; cursor: not-allowed; }
-.calendar-day.today { border-color: var(--red-soft); }
-.calendar-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-.calendar-legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 4px; }
-
 /* Before/After Slider */
 .ba-slider { position: relative; width: 100%; max-width: 700px; margin: 40px auto; overflow: hidden; cursor: ew-resize; border: 1px solid var(--line); user-select: none; }
 .ba-slider img { display: block; width: 100%; height: auto; }
@@ -1429,6 +1420,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
 .ba-label-after { right: 16px; }
 
 /* Split Text */
+.split-word { display: inline-block; white-space: nowrap; }
 .split-char { display: inline-block; opacity: 0; transform: translateY(40px) rotateX(-20deg); transition: opacity 0.4s ease, transform 0.5s var(--ease-lux); }
 .split-char.revealed { opacity: 1; transform: translateY(0) rotateX(0deg); }
 
@@ -1438,7 +1430,6 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
 
 /* Light Theme Fixes */
 [data-theme="light"] .financing-box, [data-theme="light"] .financing-output { background: var(--surface); }
-[data-theme="light"] .visual-calendar { background: #fff; border-color: rgba(0,0,0,0.1); }
 [data-theme="light"] .ba-slider { border-color: rgba(0,0,0,0.15); }
 
 /* Reduced Motion */
@@ -1663,7 +1654,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                     <p>Operating across major commercial hubs in Pakistan, our desk maintains strict confidentiality, ensuring every mandate receives bespoke attention from initial inquiry to final handover.</p>
                 </div>
                 <div class="brand-standard-image">
-                    <img src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1000&q=85" alt="Luxury automotive architectural detail" loading="lazy" width="1000" height="420">
+                    <img class="lazy-image" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1000&q=85" alt="Luxury automotive architectural detail" loading="lazy" width="1000" height="420">
                 </div>
             </div>
         </div>
@@ -1815,7 +1806,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                 <!-- Vehicle 1 -->
                 <article class="vehicle-card" data-category="hybrid" data-location="Lahore" data-year="2025" data-title="Haval H6 HEV">
                     <div class="vehicle-image">
-                        <img src="Haval hybrid.jpg" alt="Haval Hybrid" loading="lazy" width="1000" height="340" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80'">
+                        <img class="lazy-image" src="Haval hybrid.jpg" alt="Haval Hybrid" loading="lazy" width="1000" height="340" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80'">
                         <div class="vehicle-card-top-badges">
                             <span class="vehicle-badge-limited">Hybrid Allocation</span>
                             <button class="shortlist-toggle-card-btn" data-id="haval-h6-hev" data-title="Haval H6 HEV" data-meta="2025 · Hybrid Specification" data-location="Lahore" aria-label="Save Haval H6 HEV to shortlist">
@@ -1848,7 +1839,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                 <!-- Vehicle 2 -->
                 <article class="vehicle-card" data-category="sedan" data-location="Islamabad" data-year="2024" data-title="Executive VTi Sedan">
                     <div class="vehicle-image">
-                        <img src="WhatsApp Image 2026-08-21 at 2.08.10 PM.jpeg" alt="Executive Sedan" loading="lazy" width="1000" height="340" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80'">
+                        <img class="lazy-image" src="WhatsApp Image 2026-08-21 at 2.08.10 PM.jpeg" alt="Executive Sedan" loading="lazy" width="1000" height="340" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80'">
                         <div class="vehicle-card-top-badges">
                             <span class="vehicle-badge-limited">Demonstration</span>
                             <button class="shortlist-toggle-card-btn" data-id="executive-vti-sedan" data-title="Executive VTi Sedan" data-meta="2024 · Verified Provenance" data-location="Islamabad" aria-label="Save Executive VTi Sedan to shortlist">
@@ -1881,7 +1872,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                 <!-- Vehicle 3 -->
                 <article class="vehicle-card" data-category="sedan" data-location="Karachi" data-year="2025" data-title="Toyota Yaris 1.5 CVT">
                     <div class="vehicle-image">
-                        <img src="WhatsApp Image 2026-08-21 at 2.08.11 PM.jpeg" alt="Toyota Yaris Inspection" loading="lazy" width="1000" height="340" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80'">
+                        <img class="lazy-image" src="WhatsApp Image 2026-08-21 at 2.08.11 PM.jpeg" alt="Toyota Yaris Inspection" loading="lazy" width="1000" height="340" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80'">
                         <div class="vehicle-card-top-badges">
                             <span class="performance-mark">Inspection Ready</span>
                             <button class="shortlist-toggle-card-btn" data-id="toyota-yaris-1.5" data-title="Toyota Yaris 1.5 CVT" data-meta="2025 · Inspection Ready" data-location="Karachi" aria-label="Save Toyota Yaris to shortlist">
@@ -2045,7 +2036,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
         </div>
     </section>
 
-    <section class="section performance-section" id="performance">
+    <section class="section performance-section mesh-bg" id="performance">
         <div class="container">
             <div class="section-head reveal">
                 <div class="section-eyebrow accent-red">Engineering & Character</div>
@@ -2134,12 +2125,13 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
     <section class="parallax-break" aria-label="Aureon philosophy interlude">
         <div class="parallax-break-bg" aria-hidden="true"></div>
         <div class="parallax-break-eyebrow">The Aureon Standard</div>
-        <h2 class="parallax-break-title">Discretion &middot; Precision &middot; Provenance</h2>
+        <h2 class="parallax-break-title split-text">Discretion &middot; Precision &middot; Provenance</h2>
     </section>
 
     <section class="section" id="valuation">
         <div class="container">
-            <div class="section-head reveal">
+            <div class="section-divider-fade" aria-hidden="true"></div>
+            <div class="section-head reveal" style="margin-top: 40px;">
                 <div class="section-eyebrow">Valuation Desk</div>
                 <h2 class="section-title">Illustrative market-positioning tool.</h2>
                 <p class="section-intro">Use the following inputs to receive a preliminary positioning range in Pakistani Rupees (PKR). This is an illustrative estimation tool only and is not an appraisal, offer, or guarantee.</p>
@@ -2189,6 +2181,12 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                 <div class="section-eyebrow">Financing Advisory</div>
                 <h2 class="section-title">Illustrative financing estimation.</h2>
                 <p class="section-intro">Use the following tool to estimate potential monthly financing obligations. This is an illustrative tool only and does not constitute a loan offer or financial advice.</p>
+                <div style="margin-top: 20px;">
+                    <div class="currency-toggle" role="group" aria-label="Select display currency">
+                        <button type="button" class="active" data-currency="PKR" aria-pressed="true">PKR</button>
+                        <button type="button" data-currency="USD" aria-pressed="false">USD</button>
+                    </div>
+                </div>
             </div>
             <div class="financing-box reveal grid-stagger">
                 <div>
@@ -2292,7 +2290,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
             <div class="journal-grid reveal grid-stagger">
                 <!-- Journal 1 -->
                 <article class="journal-card">
-                    <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Evaluating Collector Vehicles" loading="lazy" width="800" height="220">
+                    <img class="lazy-image" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Evaluating Collector Vehicles" loading="lazy" width="800" height="220">
                     <div class="journal-card-body">
                         <div>
                             <div class="section-eyebrow">Provenance</div>
@@ -2305,7 +2303,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                 </article>
                 <!-- Journal 2 -->
                 <article class="journal-card">
-                    <img src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80" alt="Importation in Pakistan" loading="lazy" width="800" height="220">
+                    <img class="lazy-image" src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80" alt="Importation in Pakistan" loading="lazy" width="800" height="220">
                     <div class="journal-card-body">
                         <div>
                             <div class="section-eyebrow">Importation</div>
@@ -2318,7 +2316,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
                 </article>
                 <!-- Journal 3 -->
                 <article class="journal-card">
-                    <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="Private Consignment" loading="lazy" width="800" height="220">
+                    <img class="lazy-image" src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="Private Consignment" loading="lazy" width="800" height="220">
                     <div class="journal-card-body">
                         <div>
                             <div class="section-eyebrow">Consignment</div>
@@ -2374,7 +2372,7 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
     <section class="experience-banner">
         <div class="experience-content reveal grid-stagger">
             <div class="section-eyebrow">Philosophy</div>
-            <h2 class="experience-title">The art of the exceptional automobile.</h2>
+            <h2 class="experience-title split-text">The art of the exceptional automobile.</h2>
             <p class="experience-text">Built on discretion, documentation, and deep automotive understanding.</p>
             <a href="#contact" class="btn primary">Speak with an advisor</a>
         </div>
@@ -2543,9 +2541,10 @@ body.cursor-enabled .cursor-glow.cursor-hover-glow { width: 80px; height: 80px; 
         </div>
     </section>
 
-    <section class="section" id="contact">
+    <section class="section mesh-bg" id="contact">
         <div class="container">
-            <div class="section-head reveal">
+            <div class="section-divider-fade" aria-hidden="true"></div>
+            <div class="section-head reveal" style="margin-top: 40px;">
                 <div class="section-eyebrow">Direct Engagement</div>
                 <h2 class="section-title">Private consultation.</h2>
                 <p class="section-intro">Connect with our advisory team to discuss your automotive mandate or private portfolio requirements.</p>
@@ -4350,6 +4349,13 @@ function initFinancingCalculator() {
     const fpTotalCost = document.getElementById('fpTotalCost');
 
     const PKR = new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 });
+    let currency = 'PKR';
+    const USD_RATE = 283;
+    function fmt(amount) {
+        return currency === 'USD'
+            ? '$' + Math.round(amount / USD_RATE).toLocaleString()
+            : PKR.format(amount);
+    }
 
     function calculate() {
         const price = parseInt(priceRange.value);
@@ -4368,67 +4374,132 @@ function initFinancingCalculator() {
         const totalPaid = monthly * months;
         const totalInterest = totalPaid - financed;
 
-        priceVal.textContent = PKR.format(price);
+        priceVal.textContent = fmt(price);
         downVal.textContent = downPct + '%';
         termVal.textContent = months + ' months';
         interestVal.textContent = annualRate + '%';
-        monthlyDisplay.textContent = PKR.format(monthly);
-        fpVehiclePrice.textContent = PKR.format(price);
-        fpDownPayment.textContent = PKR.format(downAmt);
-        fpFinancedAmount.textContent = PKR.format(financed);
+        monthlyDisplay.textContent = fmt(monthly);
+        fpVehiclePrice.textContent = fmt(price);
+        fpDownPayment.textContent = fmt(downAmt);
+        fpFinancedAmount.textContent = fmt(financed);
         fpTerm.textContent = months + ' months';
-        fpTotalInterest.textContent = PKR.format(totalInterest);
-        fpTotalCost.textContent = PKR.format(totalPaid);
+        fpTotalInterest.textContent = fmt(totalInterest);
+        fpTotalCost.textContent = fmt(totalPaid);
     }
+
+    window.addEventListener('aureon-currency', (e) => {
+        currency = e.detail === 'USD' ? 'USD' : 'PKR';
+        calculate();
+    });
 
     [priceRange, downRange, termRange, interestRange].forEach(el => el.addEventListener('input', calculate));
     calculate();
 }
 
 // ═══════════════════════════════════════════════════════════════
-// PHASE 5.1 — Currency Toggle
+// PHASE 5.1 — Currency Toggle (broadcasts selection to calculators)
 // ═══════════════════════════════════════════════════════════════
 function initCurrencyToggle() {
     const toggle = document.querySelector('.currency-toggle');
     if (!toggle) return;
     const buttons = toggle.querySelectorAll('button');
-    const USD_RATE = 283;
 
     buttons.forEach(btn => {
         btn.addEventListener('click', () => {
-            buttons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const cur = btn.dataset.currency;
-            document.querySelectorAll('[data-price-pkr]').forEach(el => {
-                const pkr = parseInt(el.getAttribute('data-price-pkr'));
-                if (cur === 'USD') {
-                    el.textContent = '$' + Math.round(pkr / USD_RATE).toLocaleString();
-                } else {
-                    el.textContent = 'PKR ' + pkr.toLocaleString();
-                }
+            buttons.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
             });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+            window.dispatchEvent(new CustomEvent('aureon-currency', { detail: btn.dataset.currency }));
         });
     });
 }
 
 // ═══════════════════════════════════════════════════════════════
-// PHASE 4.2 — Blur-up Lazy Loading
+// PHASE 4.2 — Blur-up Lazy Loading (+ skeleton shimmer on wrappers)
 // ═══════════════════════════════════════════════════════════════
 function initBlurUpLazyLoad() {
+    const images = document.querySelectorAll('.lazy-image');
+
+    // Skeleton shimmer on image wrappers while assets download
+    images.forEach(img => {
+        const wrap = img.parentElement;
+        if (!wrap || img.complete) return;
+        wrap.classList.add('skeleton');
+        const clear = () => wrap.classList.remove('skeleton');
+        img.addEventListener('load', clear, { once: true });
+        img.addEventListener('error', clear, { once: true });
+    });
+
     if (!('IntersectionObserver' in window)) {
-        document.querySelectorAll('.lazy-image').forEach(img => img.classList.add('loaded'));
+        images.forEach(img => img.classList.add('loaded'));
+        document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
         return;
     }
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const img = entry.target;
-                img.classList.add('loaded');
+                const reveal = () => img.classList.add('loaded');
+                if (img.complete) reveal();
+                else {
+                    img.addEventListener('load', reveal, { once: true });
+                    img.addEventListener('error', reveal, { once: true });
+                }
                 observer.unobserve(img);
             }
         });
     }, { rootMargin: '200px 0px' });
-    document.querySelectorAll('.lazy-image').forEach(img => observer.observe(img));
+    images.forEach(img => observer.observe(img));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PHASE 2 — Split-Text Reveal (character-level staggered rise-in)
+// ═══════════════════════════════════════════════════════════════
+function initSplitTextReveal() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const targets = document.querySelectorAll('.split-text');
+
+    targets.forEach(el => {
+        if (el.dataset.split) return;
+        el.dataset.split = 'true';
+        const text = el.textContent.trim();
+        el.setAttribute('aria-label', text);
+        el.textContent = '';
+        let charIndex = 0;
+        const words = text.split(' ');
+        words.forEach((word, w) => {
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'split-word';
+            wordSpan.setAttribute('aria-hidden', 'true');
+            word.split('').forEach(ch => {
+                const span = document.createElement('span');
+                span.className = 'split-char';
+                span.style.transitionDelay = Math.min(charIndex * 22, 900) + 'ms';
+                span.textContent = ch;
+                wordSpan.appendChild(span);
+                charIndex++;
+            });
+            el.appendChild(wordSpan);
+            if (w < words.length - 1) el.appendChild(document.createTextNode(' '));
+        });
+    });
+
+    if (!('IntersectionObserver' in window)) {
+        document.querySelectorAll('.split-char').forEach(c => c.classList.add('revealed'));
+        return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.querySelectorAll('.split-char').forEach(c => c.classList.add('revealed'));
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.4 });
+    targets.forEach(el => observer.observe(el));
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -4635,6 +4706,7 @@ initFocusTrap();
 initScrollProgressRing();
 initTouchGestures();
 initEnhancedColorConfigurator();
+initSplitTextReveal();
 </script>
 </body>
 </html>
